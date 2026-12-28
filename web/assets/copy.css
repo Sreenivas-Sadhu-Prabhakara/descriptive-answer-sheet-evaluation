@@ -1,0 +1,36 @@
+/* The student's annotated copy: screen and print. */
+body.copy .copyhead { padding: 26px 0 8px; }
+body.copy h1 { font-size: 1.5rem; margin: 0 0 4px; }
+body.copy h1 .code { font-family: var(--mono); font-size: .9rem; color: var(--ink-3); font-weight: 500; }
+body.copy .who { margin: 0 0 12px; color: var(--ink-2); }
+.stamp { border-radius: var(--radius); padding: 14px 16px; margin: 10px 0; border: 2px solid var(--line-2); }
+.stamp strong { display: block; font-size: 1.15rem; }
+.stamp span { display: block; font-size: .88rem; color: var(--ink-2); margin-top: 4px; }
+.stamp ul { margin: 8px 0 0; padding-left: 18px; font-size: .85rem; }
+.stamp.final { border-color: var(--ok); } .stamp.final strong { color: var(--ok); }
+.stamp.provisional { border-color: var(--bad); } .stamp.provisional strong { color: var(--bad); }
+body.copy section.card { margin: 14px 0; }
+.answer h2 .topic { font-weight: 500; font-size: .85rem; color: var(--ink-3); margin-left: 6px; }
+.prompt { font-style: italic; color: var(--ink-2); white-space: pre-wrap; }
+.score { font-size: 1rem; }
+.pending { color: var(--warn); }
+.feedback { border-left: 3px solid var(--tool); padding: 4px 0 4px 12px; margin: 10px 0; }
+.feedback .by { margin: 0; font-size: .78rem; font-weight: 700; color: var(--ink-3); }
+.feedback .text { margin: 2px 0 0; white-space: pre-wrap; }
+figure.sheet { margin: 16px 0; break-inside: avoid; }
+figure.sheet figcaption { font-size: .8rem; color: var(--ink-3); }
+figure.sheet svg { display: block; width: 100%; max-width: 760px; height: auto; border: 1px solid var(--line-2); background: #fff; }
+.missing { color: var(--bad); font-weight: 700; border: 2px dashed var(--bad); padding: 20px; }
+ol.notes { list-style: none; padding: 0; margin: 8px 0; font-size: .88rem; }
+ol.notes .n { display: inline-block; min-width: 1.6em; font-weight: 700; color: var(--bad); }
+ol.notes .r { color: var(--ink-3); }
+.foot-note { font-size: .8rem; color: var(--ink-3); margin: 20px 0 40px; }
+@media print {
+  .topbar, .noprint { display: none !important; }
+  body { background: #fff; color: #000; }
+  section.card { border: none; padding: 0; }
+  .answer { break-before: page; }
+  .tablewrap { overflow: visible; }
+  /* a scanned page is taller than the printed one: fit it to the sheet's height, never split it */
+  figure.sheet svg { height: 23cm; width: auto; max-width: 100%; }
+}

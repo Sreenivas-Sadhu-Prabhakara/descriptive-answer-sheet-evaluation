@@ -1,0 +1,19 @@
+# the built binary
+/descriptive-answer-sheet-evaluation
+/descriptive-answer-sheet-evaluation.exe
+
+# the register and the scans: students' names, handwriting and marks, never commit them
+*-data.json
+*-data.json.tmp-*
+*-data-scans/
+marks-*.csv
+
+# scratch
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Descriptive Answer-Sheet Evaluation · Open MSME</title>
+<meta name="description" content="A free, offline marking workflow for coaching centres that grade handwritten descriptive answers: scanned booklets split into answers, per-criterion marks and annotations against a model answer, blind second marking with moderation of outliers, and an annotated copy with topic-wise weakness analytics for each student.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Answer Evaluation <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Education · coaching centres · India</p>
+    <h1>Descriptive answer-sheet evaluation, from scan to annotated copy</h1>
+    <p class="lede">Mains-style evaluation is the hard part of a test series. Booklets travel on WhatsApp, evaluators mark with no common anchor, marks and feedback go missing, and students wait weeks. This tool keeps the whole round on one machine at the centre, from scan to annotated copy, and it never shows a half-marked script as a result.</p>
+    <div class="who">
+      <span class="pill">UPSC / State PSC, judiciary, banking descriptive, board exams</span>
+      <span class="pill reg">No statute: the marking policy is your centre's own</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Split by question</h3><p>Upload one image per page. Your test's page template assigns pages to questions. An extra sheet belongs to no answer until you say which, and until then the result cannot be final.</p></div>
+      <div class="feat"><h3>Routed with the anchor</h3><p>Each evaluator's queue shows the answer's pages beside the question, the model answer and the rubric, with the maximum marks for each criterion.</p></div>
+      <div class="feat"><h3>Annotated, per criterion</h3><p>Ticks, crosses, queries and numbered notes placed on the page, a mark for every criterion, and written feedback. Marks over the maximum, or off your step, are refused.</p></div>
+      <div class="feat"><h3>Blind second marking</h3><p>The second evaluator does not see the first marking. A gap beyond your tolerance is never averaged away: it goes to the moderator, who must give a reason.</p></div>
+      <div class="feat"><h3>Annotated copy</h3><p>Pages with the marks drawn on them, marks by criterion, how each mark was decided, and feedback. Print it or save it as PDF. It is stamped PROVISIONAL until every answer is final.</p></div>
+      <div class="feat"><h3>Topic-wise weaknesses</h3><p>Across every test, from final answers only, against the batch. A weakness needs at least two answers in the topic and a real gap, not a 0.6-point dip.</p></div>
+    </div>
+
+    <h2>A worked example (made up)</h2>
+    <p>The names and marks below are invented to show the arithmetic. Do not copy them.</p>
+    <p>Test GS2-M3, marked in half marks, with moderation when two markings differ by more than 20% of a question's marks. Agreed double marks are averaged per criterion. Question 1 (Polity, pages 1–2) is out of 10: Introduction 2, Content 6, Conclusion 2. It is double-marked. Question 2 (typed "polity", page 3) is out of 5 and marked once. The student's booklet has four pages; the fourth is an extra sheet.</p>
+    <ol class="steps">
+      <li>First evaluator, question 1: 1.5 + 4 + 1 = <strong>6.5</strong>. Second evaluator, blind: 2 + 4.5 + 1 = <strong>7.5</strong>. The gap is 1, and the tolerance is 20% of 10 = 2, so they agree.</li>
+      <li>Mean per criterion, rounded half-up to 0.5: (1.5 + 2) / 2 = 1.75 → <strong>2</strong>; (4 + 4.5) / 2 = 4.25 → <strong>4.5</strong>; (1 + 1) / 2 = <strong>1</strong>. Question 1 is <strong>7.5</strong>. The copy says so, and says the unrounded mean of the totals was 7, so nobody misses that rounding moved the mark.</li>
+      <li>Question 2: <strong>3.5</strong> of 5, marked once.</li>
+      <li>The result reads "not final, so far 11 / 15". Page 4 belongs to no answer. Once it is set as rough work, the result is <strong>final: 11 / 15</strong>.</li>
+      <li>Analytics: "Polity" and "polity" are one topic, 11 / 15 = <strong>73.3%</strong> over 2 answers, with both spellings shown.</li>
+      <li>Then the first evaluator re-marks question 1 at 3.5. The gap is now 4, more than 2, so the answer goes to the moderator and the result drops back to "not final". The moderator gives 2 + 3.5 + 0.5 = 6 with a reason. The final result is 6 + 3.5 = <strong>9.5 / 15</strong>.</li>
+    </ol>
+
+    <h2>How it avoids a wrong or falsely reassuring answer</h2>
+    <ul>
+      <li><strong>An unread page.</strong> Every marking records the pages it saw. Move a page into a marked answer and that marking becomes stale and goes back to the evaluator.</li>
+      <li><strong>A part-marked script.</strong> Only final answers count. Unmarked is never 0. "Not attempted" is an explicit choice, and a blank criterion is refused.</li>
+      <li><strong>A rubric changed afterwards.</strong> Once marking starts, the step, tolerance, reconciliation rule and a marked question's criteria and maxima are locked.</li>
+      <li><strong>A hidden disagreement.</strong> Blind second marking, a mandatory moderator beyond tolerance, and a basis printed beside every final mark.</li>
+      <li><strong>A silent overwrite.</strong> Assessments are append-only. A correction names the entry it replaces and gives a reason, and the result does not depend on the order entries were recorded in.</li>
+      <li><strong>A weakness from one answer.</strong> At least two final answers are needed, and a gap of at least 5 points.</li>
+    </ul>
+
+    <h2>How to run it</h2>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/descriptive-answer-sheet-evaluation
+cd descriptive-answer-sheet-evaluation
+go build
+./descriptive-answer-sheet-evaluation -data ./centre-data.json
+# open http://127.0.0.1:8080</code></pre>
+    <p>It needs Go 1.25 or later and nothing else. Data is one JSON file plus a folder of page images beside it, readable only by the account that runs the tool. It makes no network connection.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>No OCR: the split follows your page template, and out-of-order answers are attributed by hand.</li>
+      <li>No PDF input: scan to JPEG or PNG, one image per page.</li>
+      <li>No logins. Anyone who can open the address can act as any evaluator, so blind marking is a screen convention, not a lock. It listens on this machine only, unless you choose otherwise.</li>
+      <li>No sending: you print or save the copies and hand them over.</li>
+      <li>Placing a mark on the page needs a mouse or touch.</li>
+    </ul>
+    <p>Related tools: <a href="https://sreenivas-sadhu-prabhakara.github.io/blueprint-question-bank-tagger-paper/">question-bank tagger and paper generator</a> to set the paper, and the <a href="https://sreenivas-sadhu-prabhakara.github.io/offline-phone-camera-omr-scanner-grader/">offline OMR grader</a> for the objective papers.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> · MIT licence</span>
+    <span>No fees, no accounts, no tracking.</span>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Descriptive Answer-Sheet Evaluation · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Answer Evaluation <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where the marks are stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education · coaching centres · India</p>
+    <h1>Descriptive answer-sheet evaluation, from scan to annotated copy</h1>
+    <p class="lede">Scanned booklets are split into answers by your page template, routed to the assigned evaluator beside the model answer and rubric, marked per criterion with annotations on the page, blind second-marked where you choose, moderated where two markings disagree, and returned as an annotated copy with a topic-wise picture.</p>
+    <div class="who">
+      <span class="pill">UPSC / State PSC, judiciary, banking descriptive, board exams</span>
+      <span class="pill reg">No statute: every policy here is your centre's own</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="overview" aria-pressed="true">Overview</button>
+    <button type="button" data-tab="tests" aria-pressed="false">Tests &amp; rubrics</button>
+    <button type="button" data-tab="people" aria-pressed="false">People</button>
+    <button type="button" data-tab="booklets" aria-pressed="false">Booklets</button>
+    <button type="button" data-tab="evaluate" aria-pressed="false">Evaluate</button>
+    <button type="button" data-tab="results" aria-pressed="false">Results &amp; moderation</button>
+    <button type="button" data-tab="analytics" aria-pressed="false">Weakness analytics</button>
+    <button type="button" data-tab="data" aria-pressed="false">Data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- overview -->
+  <section class="card panel" id="panel-overview">
+    <h2>Where every test stands</h2>
+    <p class="hint">An evaluator's empty queue says nothing about the test as a whole. This page does: every answer of every live booklet, by state. Only "final" answers count towards a result; nothing that is unmarked, stale or awaiting moderation is ever counted as zero.</p>
+    <div id="overview-body"></div>
+    <p class="empty" id="overview-empty" hidden>No tests yet. Start under Tests &amp; rubrics after adding your evaluators and students under People.</p>
+    <h3 class="sub">The order of work</h3>
+    <ol class="steps">
+      <li>Add evaluators and students under People.</li>
+      <li>Set up the test: for each question its topic, model answer, rubric criteria with maximum marks, the booklet pages it is written on, its first evaluator and, if you want it double-marked, a second evaluator. Name a moderator.</li>
+      <li>Upload each student's scanned pages under Booklets, in page order. Attribute any extra sheets.</li>
+      <li>Evaluators open Evaluate, choose themselves, and work through their queue.</li>
+      <li>The moderator settles disagreements under Results &amp; moderation, then each student's annotated copy is printed or saved as PDF.</li>
+    </ol>
+  </section>
+
+  <!-- tests -->
+  <section class="card panel" id="panel-tests" hidden>
+    <h2>Tests, questions and rubrics</h2>
+    <p class="hint">Once any answer of a test is marked, the marking step, the tolerance and the reconciliation rule are locked, and so are the criteria and maximum marks of each marked question: past marks were given against them. Wording can still be corrected. Changing a question's page range warns you of every answer marked on different pages, which then has to be marked again.</p>
+    <div class="field">
+      <label for="t-pick">Test</label>
+      <select id="t-pick"></select>
+    </div>
+    <form id="test-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="t-code">Short code</label><div class="inp"><input type="text" id="t-code" required placeholder="GS2-M3"></div></div>
+        <div class="field"><label for="t-name">Name</label><div class="inp"><input type="text" id="t-name" required placeholder="GS Paper II mock 3"></div></div>
+        <div class="field"><label for="t-date">Paper date</label><div class="inp"><input type="date" id="t-date"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="t-step">Marks in steps of</label>
+          <select id="t-step"><option value="25">0.25</option><option value="50">0.5</option><option value="100">1</option></select></div>
+        <div class="field"><label for="t-tol">Moderate when two markings differ by more than <span class="hint">% of the question's marks, your policy</span></label><div class="inp has-suf"><input type="number" id="t-tol" min="0" max="100" step="1" required placeholder="your policy"><span class="suf">%</span></div></div>
+        <div class="field"><label for="t-rec">When they agree within that</label>
+          <select id="t-rec"><option value="first">the first evaluator's marks stand</option><option value="mean">average each criterion, round half-up to the step</option></select></div>
+      </div>
+      <div class="field"><label for="t-mod">Moderator <span class="hint">decides every answer the two evaluators disagree on</span></label><select id="t-mod"></select></div>
+      <h3 class="sub">Questions</h3>
+      <div id="questions"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="q-add">Add a question</button>
+        <button class="btn primary" type="submit">Save the test</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- people -->
+  <section class="card panel" id="panel-people" hidden>
+    <h2>Evaluators and students</h2>
+    <p class="hint">Names and roll numbers are matched without case, spaces or punctuation, so "A. Rao" and "a rao", or "R-101" and "r101", cannot become two people. This tool does not log anyone in: whoever can open it can act as any evaluator. Keep it on this machine unless you trust everyone on the network.</p>
+    <div class="row2">
+      <form id="ev-form" autocomplete="off">
+        <h3 class="sub">Evaluators</h3>
+        <div class="field"><label for="ev-name">Name</label><div class="inp"><input type="text" id="ev-name" required placeholder="Evaluator's full name"></div></div>
+        <div class="btnrow"><button class="btn primary" type="submit">Add evaluator</button></div>
+        <ul class="plain" id="ev-list"></ul>
+      </form>
+      <form id="st-form" autocomplete="off">
+        <h3 class="sub">Students</h3>
+        <div class="field"><label for="st-roll">Roll number</label><div class="inp"><input type="text" id="st-roll" required placeholder="Your centre's roll number"></div></div>
+        <div class="field"><label for="st-name">Name <span class="hint">optional</span></label><div class="inp"><input type="text" id="st-name" placeholder="Student's name"></div></div>
+        <div class="btnrow"><button class="btn primary" type="submit">Add student</button></div>
+        <ul class="plain" id="st-list"></ul>
+      </form>
+    </div>
+  </section>
+
+  <!-- booklets -->
+  <section class="card panel" id="panel-booklets" hidden>
+    <h2>Scanned booklets, split into answers</h2>
+    <p class="hint">Scan each booklet to one JPEG or PNG image per page (a PDF must be saved as page images first). Pages are split into answers by the test's page template. A page past the template, such as an extra sheet, belongs to no answer until you say which one: while any page is unattributed the booklet's result cannot be final, so an extra sheet is never left unread.</p>
+    <form id="up-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="up-test">Test</label><select id="up-test"></select></div>
+        <div class="field"><label for="up-student">Student</label><select id="up-student"></select></div>
+      </div>
+      <div class="field"><label for="up-files">Page images <span class="hint">sorted by file name, 1, 2 … 10; check the order below before uploading</span></label><input type="file" id="up-files" accept="image/jpeg,image/png" multiple></div>
+      <ol class="order" id="up-order"></ol>
+      <div class="btnrow"><button class="btn primary" type="submit">Upload the booklet</button></div>
+    </form>
+    <h3 class="sub">Booklets of this test</h3>
+    <div id="bk-list"></div>
+    <div id="bk-detail"></div>
+  </section>
+
+  <!-- evaluate -->
+  <section class="card panel" id="panel-evaluate" hidden>
+    <h2>Evaluate answers</h2>
+    <p class="hint">Choose yourself. Your queue holds the answers assigned to you, the ones sent back because their pages changed, and, if you moderate, the disagreements. A second evaluator is not shown the first marking. Place ticks, crosses, queries and numbered notes on the page, then give a mark for every criterion: 0 is a mark, a blank is not.</p>
+    <div class="field"><label for="ev-me">I am</label><select id="ev-me"></select></div>
+    <div id="queue"></div>
+    <div id="task"></div>
+  </section>
+
+  <!-- results -->
+  <section class="card panel" id="panel-results" hidden>
+    <h2>Results and moderation</h2>
+    <p class="hint">Every answer with its state and how its mark was decided: marked once, double-marked within tolerance, or moderated. A booklet's result is final only when every answer is final and every page was read. Totals of incomplete booklets are shown as "so far", never as a result.</p>
+    <div class="field"><label for="rs-test">Test</label><select id="rs-test"></select></div>
+    <div class="btnrow"><a class="btn ghost" id="rs-csv" href="api/marks.csv">Download marks (CSV)</a></div>
+    <div id="rs-body"></div>
+    <h3 class="sub">Evaluator drift on double-marked answers</h3>
+    <p class="hint">How far each evaluator's totals sit from their co-marker's on the same answers. Positive is more generous, negative stricter. With fewer than five shared answers the figure is shown but not worth acting on.</p>
+    <div id="rs-drift"></div>
+  </section>
+
+  <!-- analytics -->
+  <section class="card panel" id="panel-analytics" hidden>
+    <h2>Topic-wise weakness analytics</h2>
+    <p class="hint">Across every test the student sat, from final answers only. Each share is shown with the marks behind it and the number of answers. A topic is called a weakness only with at least two final answers in it, and only when it is at least 5 percentage points below the student's other topics put together. Topics typed two ways ("Polity", "polity ") are counted as one and the spellings are shown.</p>
+    <div class="field"><label for="an-student">Student</label><select id="an-student"></select></div>
+    <div id="an-body"></div>
+  </section>
+
+  <!-- data -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Your data</h2>
+    <p class="hint">Everything is on this machine: one JSON file with the tests, people and the log of every assessment, and a folder of page images beside it. Nothing is sent anywhere. Back both up together.</p>
+    <dl class="kv">
+      <dt>Data file</dt><dd id="d-file"></dd>
+      <dt>Scans folder</dt><dd id="d-scans"></dd>
+    </dl>
+    <p class="note">Both are created readable by the operating-system account that runs this tool, and nobody else on the machine. Anyone who can open this page in a browser can read and change every mark: the tool has no logins. Students' names, roll numbers, handwriting and marks are personal data; you decide who sees them. Assessments are never edited or deleted: a correction is a new entry that names the one it replaces and says why, and the earlier one stays in the history.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Descriptive Answer-Sheet Evaluation · part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> · MIT licence</span>
+    <span>Related: <a href="https://sreenivas-sadhu-prabhakara.github.io/blueprint-question-bank-tagger-paper/">question-bank paper generator</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/offline-phone-camera-omr-scanner-grader/">OMR grader for objective papers</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

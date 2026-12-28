@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Evaluated copy {{.Test.Code}} {{.Result.BookletID}}</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/assets/theme-init.js"></script>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/accent.css">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/copy.css">
+</head>
+<body class="copy">
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Answer copy <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="/">Back to the tool</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="copyhead">
+    <h1>{{.Test.Name}} <span class="code">{{.Test.Code}}</span></h1>
+    <p class="who">Roll <strong>{{.Result.Roll}}</strong>{{if .Result.Name}} · {{.Result.Name}}{{end}}{{if .Test.Date}} · paper of {{.Test.Date}}{{end}} · booklet {{.Result.BookletID}}</p>
+    {{if .Result.Complete}}
+    <div class="stamp final"><strong>Final result: {{.Result.FinalTotal}} out of {{.Result.Max}}</strong><span>Every answer has a final mark and every page of the booklet was read as part of an answer or set aside as rough work.</span></div>
+    {{else}}
+    <div class="stamp provisional"><strong>PROVISIONAL — not a final result</strong>
+      <span>Marks so far: {{.Result.FinalTotal}} of {{.Result.Max}}, from final answers only. Answers below that are not final are not counted as 0, they are not counted at all.</span>
+      <ul>{{range .Result.Problems}}<li>{{.}}</li>{{end}}</ul>
+    </div>
+    {{end}}
+    <div class="btnrow noprint"><button class="btn primary" type="button" id="print">Print or save as PDF</button></div>
+  </section>
+
+  <section class="card summary">
+    <h2>Marks by question</h2>
+    <div class="tablewrap" tabindex="0">
+    <table class="breakdown stack">
+      <thead><tr><th>Question</th><th>Topic</th><th class="num">Marks</th><th>How it was decided</th></tr></thead>
+      <tbody>
+      {{range .Questions}}<tr>
+        <td data-l="Question">{{.No}}</td><td data-l="Topic">{{.Topic}}</td>
+        {{if .Answer.Outcome}}<td class="num" data-l="Marks">{{if not .Answer.Outcome.Attempted}}not attempted · {{end}}{{.Answer.Outcome.Total}} / {{.Max}}</td><td data-l="Decided">{{.Answer.Outcome.Basis}}</td>
+        {{else}}<td class="num pending" data-l="Marks">not final · / {{.Max}}</td><td data-l="Decided">{{.Answer.Why}}</td>{{end}}
+      </tr>{{end}}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  {{range .Questions}}
+  <section class="card answer">
+    <h2>Question {{.No}} <span class="topic">{{.Topic}}</span></h2>
+    {{if .Prompt}}<p class="prompt">{{.Prompt}}</p>{{end}}
+    {{if .Answer.Outcome}}
+      <p class="score"><strong>{{.Answer.Outcome.Total}} / {{.Max}}</strong> · {{.Answer.Outcome.Basis}}{{if not .Answer.Outcome.Attempted}} · not attempted{{end}}</p>
+      {{if .Answer.Outcome.Note}}<p class="hint">{{.Answer.Outcome.Note}}</p>{{end}}
+      <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack">
+        <thead><tr><th>Criterion</th><th class="num">Awarded</th><th class="num">Out of</th></tr></thead>
+        <tbody>{{range .Answer.Outcome.Scores}}<tr><td data-l="Criterion">{{.Name}}</td><td class="num" data-l="Awarded">{{.Awarded}}</td><td class="num" data-l="Out of">{{.Max}}</td></tr>{{end}}</tbody>
+      </table>
+      </div>
+    {{else}}
+      <p class="score pending"><strong>Not final</strong> · {{.Answer.Why}}</p>
+    {{end}}
+    {{range .Feedback}}<div class="feedback"><p class="by">{{.Who}}</p><p class="text">{{.Text}}</p></div>{{end}}
+    {{if not .Pages}}<p class="note">No booklet pages belong to this question.</p>{{end}}
+    {{range .Pages}}
+      <figure class="sheet">
+        <figcaption>Booklet page {{.No}}</figcaption>
+        {{if .Missing}}<p class="missing">The image file for page {{.No}} is missing from the scans folder. This copy is incomplete.</p>
+        {{else}}
+        <svg viewBox="0 0 {{.W}} {{.H}}" role="img" aria-label="Booklet page {{.No}} with the evaluators' marks">
+          <image href="{{.URL}}" x="0" y="0" width="{{.W}}" height="{{.H}}"/>
+          {{$f := .Font}}
+          {{range .Marks}}
+            {{if eq .Kind "note"}}<circle class="pin r-{{.Role}}" cx="{{.X}}" cy="{{.Y}}" r="{{$f}}"/><text class="pinnum" x="{{.X}}" y="{{.Y}}" font-size="{{$f}}" text-anchor="middle" dominant-baseline="central">{{.Num}}</text>
+            {{else}}<text class="glyph r-{{.Role}}" x="{{.X}}" y="{{.Y}}" font-size="{{$f}}" text-anchor="middle" dominant-baseline="central">{{.Glyph}}{{if .Num}}{{.Num}}{{end}}</text>{{end}}
+          {{end}}
+        </svg>
+        {{end}}
+        {{if .Notes}}<ol class="notes">{{range .Notes}}<li><span class="n">{{.Num}}</span> <span class="r">{{.Role}}:</span> {{.Text}}</li>{{end}}</ol>{{end}}
+      </figure>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{if .Rough}}<p class="note">Pages {{range $i, $p := .Rough}}{{if $i}}, {{end}}{{$p}}{{end}} were set aside as rough work, blank or cover pages and were not marked.</p>{{end}}
+
+  <section class="card analytics">
+    <h2>Topic-wise picture, all tests so far</h2>
+    <p class="hint">{{.Analytics.Note}}</p>
+    <div class="tablewrap" tabindex="0">
+    <table class="breakdown stack">
+      <thead><tr><th>Topic</th><th class="num">Scored</th><th class="num">Share</th><th class="num">Batch</th><th>Reading</th></tr></thead>
+      <tbody>{{range .Analytics.Topics}}<tr>
+        <td data-l="Topic">{{.Label}}</td>
+        <td class="num" data-l="Scored">{{.Scored}} / {{.Max}} in {{.Questions}}</td>
+        <td class="num" data-l="Share">{{pct .Percent10}}</td>
+        <td class="num" data-l="Batch">{{pct .Cohort10}}</td>
+        <td data-l="Reading">{{if .Weakest}}weakest area{{else if not .Judgeable}}too few final answers to judge{{else}}—{{end}}{{if .Pending}} · {{.Pending}} not final yet{{end}}{{if .NotAttempted}} · {{.NotAttempted}} not attempted{{end}}</td>
+      </tr>{{end}}</tbody>
+    </table>
+    </div>
+  </section>
+  <p class="foot-note">Prepared {{.Generated}} (UTC) by a local copy of the Descriptive Answer-Sheet Evaluation tool, part of Open MSME. Marks are the coaching centre's own assessment, under its own rubric and moderation policy.</p>
+</main>
+<script src="/assets/ui.js"></script>
+<script src="/assets/copy.js"></script>
+</body>
+</html>
