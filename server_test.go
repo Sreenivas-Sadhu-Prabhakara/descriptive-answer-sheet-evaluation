@@ -222,6 +222,19 @@ func TestUploadRefusesNonImagesAndDuplicates(t *testing.T) {
 	}
 }
 
+func TestFreshInstallSendsEmptyListsNotNull(t *testing.T) {
+	h := newHarness(t)
+	raw := get(t, h.srv.URL+"/api/state")
+	for _, k := range []string{"tests", "evaluators", "students", "booklets"} {
+		if !strings.Contains(raw, `"`+k+`":[]`) {
+			t.Errorf("%s is not an empty list on a fresh install: %s", k, raw)
+		}
+	}
+	if raw := get(t, h.srv.URL+"/api/overview"); strings.TrimSpace(raw) != "[]" {
+		t.Errorf("overview: %s", raw)
+	}
+}
+
 func TestCrossSiteWriteRefused(t *testing.T) {
 	h := newHarness(t)
 	req, _ := http.NewRequest("PUT", h.srv.URL+"/api/evaluator", strings.NewReader(`{"name":"X"}`))

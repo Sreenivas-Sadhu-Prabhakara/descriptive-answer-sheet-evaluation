@@ -149,7 +149,13 @@ type Register struct {
 	Entries    []Entry     `json:"entries"`
 }
 
-func New() *Register { return &Register{} }
+// New is an empty register whose lists are empty, never nil: a fresh install
+// must send [] to the interface, not null.
+func New() *Register {
+	r := &Register{}
+	r.Normalise()
+	return r
+}
 
 // Normalise replaces nil slices so the JSON and the UI never see null.
 func (r *Register) Normalise() {
