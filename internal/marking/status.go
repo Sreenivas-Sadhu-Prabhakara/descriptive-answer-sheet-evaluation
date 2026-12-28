@@ -193,13 +193,20 @@ func (r *Register) Result(b *Booklet) BookletResult {
 	if len(res.Unattributed) > 0 {
 		res.Problems = append(res.Problems, fmt.Sprintf("pages %v belong to no question: say which question they answer, or mark them rough work", res.Unattributed))
 	}
+	end := 0 // the last page the template expects
+	for _, q := range t.Questions {
+		end = max(end, q.LastPage)
+	}
+	if len(b.Pages) < end {
+		res.Problems = append(res.Problems, fmt.Sprintf("the booklet has %d pages but the page template runs to page %d: a page may be missing, and one missing in the middle puts every later page under the wrong question; add the missing pages, or withdraw the booklet and upload it again in full", len(b.Pages), end))
+	}
 	if len(t.Questions) == 0 {
 		res.Problems = append(res.Problems, "the test has no questions")
 	}
 	if b.Withdrawn != "" {
 		res.Problems = append(res.Problems, "withdrawn: "+b.Withdrawn)
 	}
-	res.Complete = pending == 0 && len(res.Unattributed) == 0 && len(t.Questions) > 0 && b.Withdrawn == ""
+	res.Complete = pending == 0 && len(res.Unattributed) == 0 && len(b.Pages) >= end && len(t.Questions) > 0 && b.Withdrawn == ""
 	return res
 }
 

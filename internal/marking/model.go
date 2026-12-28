@@ -860,6 +860,12 @@ func (r *Register) Record(s Submission, recorded string) (Entry, error) {
 	case has && e.Reason == "":
 		return Entry{}, fmt.Errorf("say why the earlier assessment is being corrected")
 	}
+	// One person's two markings must never read as double marking, whatever reassignment happened in between.
+	if other, ok := map[string]string{RoleFirst: RoleSecond, RoleSecond: RoleFirst}[s.Role]; ok {
+		if o, has := r.Current(b.ID, q.ID, other); has && o.EvaluatorID == s.EvaluatorID {
+			return Entry{}, fmt.Errorf("you made the %s marking of this answer: its %s marking must be by a different evaluator", other, s.Role)
+		}
+	}
 	if s.Role == RoleSecond {
 		if _, ok := r.Current(b.ID, q.ID, RoleFirst); !ok {
 			return Entry{}, fmt.Errorf("the first evaluator has not marked this answer yet")

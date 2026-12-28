@@ -49,9 +49,13 @@ func OpenStore(path string) (*Store, error) {
 		// An empty file is a cut-off one, not a new register. Opening it as new would hide the loss.
 		return nil, fmt.Errorf("the data file %s is empty: put your backup copy in its place, or delete the file to start a new register", absolute)
 	}
-	loaded := marking.New()
+	loaded := &marking.Register{}
 	if err := json.Unmarshal(raw, loaded); err != nil {
 		return nil, fmt.Errorf("the data file %s is not valid JSON: %w", absolute, err)
+	}
+	// Every save writes all five lists, as [] when empty, so a null or missing one is a lost part of the record.
+	if loaded.Tests == nil || loaded.Evaluators == nil || loaded.Students == nil || loaded.Booklets == nil || loaded.Entries == nil {
+		return nil, fmt.Errorf("the data file %s is missing part of the register (tests, evaluators, students, booklets or entries): put your backup copy in its place", absolute)
 	}
 	loaded.Normalise()
 	s.register = loaded

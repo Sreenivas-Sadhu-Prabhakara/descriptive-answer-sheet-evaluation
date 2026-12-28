@@ -712,3 +712,66 @@ func TestDocsWorkedExample(t *testing.T) {
 		t.Fatalf("step 6, moderated: %s", res.FinalTotal)
 	}
 }
+
+// A page lost in the scanner shifts every later page under the wrong question,
+// and the last question then has no page at all, so its evaluator is told to
+// mark it "not attempted". A booklet shorter than the page template must never
+// be stamped final.
+func TestShortBookletIsNeverFinal(t *testing.T) {
+	f := setup(t, ReconcileMean)
+	two, _ := f.r.PutStudent(Student{Roll: "R-102"}, f.newID)
+	pages := []Page{{File: "1.jpg", Width: 1000, Height: 1400}, {File: "3.jpg", Width: 1000, Height: 1400}}
+	if err := f.r.AddBooklet(Booklet{ID: "b2", TestID: f.t.ID, StudentID: two.ID, Pages: pages}); err != nil {
+		t.Fatal(err)
+	}
+	rec := func(q Question, ev Evaluator, role string, attempted bool, scores map[string]Marks) {
+		t.Helper()
+		if _, err := f.r.Record(Submission{BookletID: "b2", QuestionID: q.ID, EvaluatorID: ev.ID, Role: role, Attempted: attempted, Scores: scores}, "2026-12-28T10:00:00Z"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec(f.q1, f.e1, RoleFirst, true, map[string]Marks{f.content: m("4"), f.intro: m("3")})
+	rec(f.q1, f.e2, RoleSecond, true, map[string]Marks{f.content: m("4"), f.intro: m("3")})
+	rec(f.q2, f.e1, RoleFirst, false, nil) // no page belongs to Q2, so the evaluator can only say not attempted
+	b, _ := f.r.Booklet("b2")
+	res := f.r.Result(b)
+	if res.Complete {
+		t.Fatalf("a 2-page booklet on a 3-page template was stamped final: %+v", res)
+	}
+	if !strings.Contains(strings.Join(res.Problems, " "), "page 3") {
+		t.Fatalf("the problem must say the booklet stops short of the template: %v", res.Problems)
+	}
+}
+
+// After evaluators are reassigned, one person must not end up as both the
+// first and the second marker of an answer: the copy would call one person's
+// two markings "double-marked, within tolerance".
+func TestOneEvaluatorCannotHoldBothMarkings(t *testing.T) {
+	f := setup(t, ReconcileMean)
+	first := f.mark(t, f.q1, f.e1, RoleFirst, map[string]Marks{f.content: m("4"), f.intro: m("3")}, 0, "")
+	swap := func() {
+		t.Helper()
+		tt, _ := f.r.Test(f.t.ID)
+		next := *tt
+		next.Questions = append([]Question{}, tt.Questions...)
+		next.Questions[0].Evaluator, next.Questions[0].Second = f.e2.ID, f.e1.ID
+		if _, _, err := f.r.PutTest(next, f.newID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	swap()
+	if _, err := f.r.Record(Submission{BookletID: "b1", QuestionID: f.q1.ID, EvaluatorID: f.e1.ID, Role: RoleSecond, Attempted: true,
+		Scores: map[string]Marks{f.content: m("4.5"), f.intro: m("3")}}, "2026-12-28T11:00:00Z"); err == nil {
+		t.Fatal("the first marker was allowed to second-mark the same answer")
+	}
+	// The other way round: the second marker takes over a first marking by correcting it.
+	g := setup(t, ReconcileMean)
+	first = g.mark(t, g.q1, g.e1, RoleFirst, map[string]Marks{g.content: m("4"), g.intro: m("3")}, 0, "")
+	g.mark(t, g.q1, g.e2, RoleSecond, map[string]Marks{g.content: m("4"), g.intro: m("3")}, 0, "")
+	f = g
+	swap()
+	if _, err := g.r.Record(Submission{BookletID: "b1", QuestionID: g.q1.ID, EvaluatorID: g.e2.ID, Role: RoleFirst, Attempted: true,
+		Scores: map[string]Marks{g.content: m("5"), g.intro: m("3")}, Supersedes: first.Seq, Reason: "took over"}, "2026-12-28T11:00:00Z"); err == nil {
+		t.Fatal("the second marker was allowed to replace the first marking of the same answer")
+	}
+}

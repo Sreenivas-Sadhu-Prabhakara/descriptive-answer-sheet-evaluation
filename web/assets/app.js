@@ -319,10 +319,12 @@
     var bs = state.booklets.filter(function (b) { return b.testId === tid; });
     if (!bs.length) { list.appendChild(el("p", "empty", "No booklets uploaded for this test yet.")); return; }
     var ul = el("ul", "plain");
+    var end = (test(tid).questions || []).reduce(function (n, q) { return Math.max(n, q.lastPage || 0); }, 0);
     bs.forEach(function (b) {
       var li = el("li");
       li.appendChild(el("span", null, "Roll " + b.roll + " · " + b.pages.length + " pages"));
       if (b.withdrawn) li.appendChild(el("span", "chip grey", "withdrawn"));
+      else if (b.pages.length < end) li.appendChild(el("span", "chip red", "short: the template runs to page " + end + ", so a page may be missing"));
       else if (b.unattributed.length) li.appendChild(el("span", "chip red", "pages " + b.unattributed.join(", ") + " belong to no answer"));
       var o = el("button", "btn ghost small", "Open"); o.type = "button"; o.setAttribute("aria-label", "Open the booklet of roll " + b.roll);
       o.addEventListener("click", function () { openBooklet(b.id); });

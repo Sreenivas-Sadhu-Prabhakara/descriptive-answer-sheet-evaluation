@@ -264,7 +264,12 @@ func TestUnknownFieldsAndBadIDsRefused(t *testing.T) {
 
 func TestDamagedDataFileRefused(t *testing.T) {
 	dir := t.TempDir()
-	for name, content := range map[string]string{"empty.json": "", "cut.json": `{"tests":[`} {
+	for name, content := range map[string]string{"empty.json": "", "cut.json": `{"tests":[`,
+		// The tool always writes every list, as [] when empty: a null or missing one is a lost part of the record.
+		"null.json":         "null",
+		"null-entries.json": `{"tests":[],"evaluators":[],"students":[],"booklets":[],"entries":null}`,
+		"no-entries.json":   `{"tests":[],"evaluators":[],"students":[],"booklets":[]}`,
+	} {
 		p := filepath.Join(dir, name)
 		os.WriteFile(p, []byte(content), 0o600)
 		if _, err := OpenStore(p); err == nil {
